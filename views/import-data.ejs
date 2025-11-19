@@ -1,0 +1,46 @@
+<!-- Import Data Page -->
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <div class="sm:flex sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Import Data</h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Import data perkara dari file eksternal
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Form -->
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Upload File Data</h3>
+            </div>
+            <div class="p-6">
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors duration-200">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-lg font-medium text-gray-600">Drag & Drop file di sini</p>
+                    <p class="text-sm text-gray-500 mt-2">atau klik untuk memilih file</p>
+                    <input type="file" class="hidden" accept=".csv,.xlsx,.json">
+                    <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        Pilih File
+                    </button>
+                </div>
+                
+                <div class="mt-6">
+                    <h4 class="text-sm font-semibold text-gray-900 mb-3">Format yang Didukung:</h4>
+                    <div class="grid grid-cols-3 gap-4">
+                        <% supportedFormats.forEach(function(format) { %>
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                            <i class="fas fa-file text-blue-600 mr-2"></i>
+                            <span class="text-sm font-medium text-gray-700"><%= format %></span>
+                        </div>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,238 @@
+<!-- Tentang Sistem Page -->
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <div class="text-center">
+            <div class="w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-gavel text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900"><%= appName %></h1>
+            <p class="mt-2 text-lg text-gray-600">
+                Sistem Analisis Menggunakan Metode <%= method %>
+            </p>
+            <p class="text-sm text-gray-500 mt-1">
+                Studi Kasus: <%= institution %>
+            </p>
+        </div>
+    </div>
+    
+    <!-- System Information -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 text-center p-6">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-code-branch text-blue-600 text-xl"></i>
+            </div>
+            <div class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                Versi Sistem
+            </div>
+            <div class="text-xl font-bold text-gray-900">
+                <%= version %>
+            </div>
+        </div>
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 text-center p-6">
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-users text-green-600 text-xl"></i>
+            </div>
+            <div class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                Pengembang
+            </div>
+            <div class="text-xl font-bold text-gray-900">
+                <%= developer %>
+            </div>
+        </div>
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 text-center p-6">
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-university text-purple-600 text-xl"></i>
+            </div>
+            <div class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                Institusi
+            </div>
+            <div class="text-xl font-bold text-gray-900">
+                PN Padang
+            </div>
+        </div>
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 text-center p-6">
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-project-diagram text-orange-600 text-xl"></i>
+            </div>
+            <div class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                Metode
+            </div>
+            <div class="text-xl font-bold text-gray-900">
+                DBSCAN
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Description -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Tentang Sistem</h3>
+            </div>
+            <div class="p-6">
+                <div class="prose prose-sm text-gray-600">
+                    <p class="mb-4">
+                        Sistem Dashboard Analisis Tren Perkara Pidana adalah aplikasi web yang dirancang untuk membantu 
+                        Pengadilan Negeri Padang dalam menganalisis pola dan tren perkara pidana menggunakan metode 
+                        clustering DBSCAN (Density-Based Spatial Clustering of Applications with Noise).
+                    </p>
+                    <p class="mb-4">
+                        Sistem ini memungkinkan pengguna untuk:
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li>Mengelola data perkara pidana</li>
+                        <li>Melakukan analisis clustering otomatis</li>
+                        <li>Visualisasi hasil analisis dalam bentuk grafik interaktif</li>
+                        <li>Menghasilkan laporan analisis tren perkara</li>
+                        <li>Memantau statistik perkara secara real-time</li>
+                    </ul>
+                    <p>
+                        Dengan menggunakan algoritma DBSCAN, sistem dapat mengidentifikasi pola-pola tersembunyi 
+                        dalam data perkara dan mengelompokkan kasus-kasus yang memiliki karakteristik serupa.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Metode DBSCAN</h3>
+            </div>
+            <div class="p-6">
+                <div class="prose prose-sm text-gray-600">
+                    <p class="mb-4">
+                        DBSCAN (Density-Based Spatial Clustering of Applications with Noise) adalah algoritma 
+                        clustering yang mengelompokkan data berdasarkan kepadatan (density) titik data.
+                    </p>
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h4 class="font-semibold text-blue-900 mb-2">Keunggulan DBSCAN:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-blue-800">
+                            <li>Dapat menemukan cluster dengan bentuk arbitrary</li>
+                            <li>Tidak perlu menentukan jumlah cluster di awal</li>
+                            <li>Dapat mengidentifikasi noise/outlier</li>
+                            <li>Robust terhadap outlier</li>
+                        </ul>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-lg font-bold text-purple-600">ε (Epsilon)</div>
+                            <div class="text-xs text-gray-500">Jarak maksimum</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-lg font-bold text-green-600">MinPts</div>
+                            <div class="text-xs text-gray-500">Minimum sampel</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Technology Stack -->
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200 mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Teknologi yang Digunakan</h3>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fab fa-node-js text-green-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Node.js</div>
+                    <div class="text-xs text-gray-500">Backend</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fab fa-js-square text-yellow-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Express.js</div>
+                    <div class="text-xs text-gray-500">Framework</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fab fa-bootstrap text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Bootstrap</div>
+                    <div class="text-xs text-gray-500">CSS Framework</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-wind text-cyan-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Tailwind</div>
+                    <div class="text-xs text-gray-500">CSS Utility</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-chart-bar text-orange-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Chart.js</div>
+                    <div class="text-xs text-gray-500">Visualisasi</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-database text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Database</div>
+                    <div class="text-xs text-gray-500">Data Storage</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Information -->
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Informasi Kontak</h3>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Tim Pengembang</h4>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope text-gray-400 mr-3"></i>
+                            <span>developer@pengadilan.go.id</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-gray-400 mr-3"></i>
+                            <span>+62 751 123456</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-globe text-gray-400 mr-3"></i>
+                            <span>www.pn-padang.go.id</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Dukungan Teknis</h4>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center">
+                            <i class="fas fa-headset text-gray-400 mr-3"></i>
+                            <span>support@pengadilan.go.id</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-gray-400 mr-3"></i>
+                            <span>Senin - Jumat, 08:00 - 16:00 WIB</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-gray-400 mr-3"></i>
+                            <span>Jl. Bagindo Aziz Chan No. 1, Padang</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

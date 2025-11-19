@@ -1,0 +1,109 @@
+<!-- Data Perkara Page -->
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <div class="sm:flex sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Data Perkara</h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Kelola dan lihat data perkara pidana Pengadilan Negeri Padang
+                </p>
+            </div>
+            <div class="mt-4 sm:mt-0">
+                <button type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                    <i class="fas fa-plus mr-2"></i>
+                    Tambah Data Perkara
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-database text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+                            Total Data
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900">
+                            <%= totalData %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+                            Data Selesai
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900">
+                            <%= dataSelesai %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+                            Dalam Proses
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900">
+                            <%= dataProses %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data Table -->
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">Daftar Perkara</h3>
+                <div class="flex items-center space-x-2">
+                    <div class="relative">
+                        <input type="text" placeholder="Cari perkara..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <div class="min-h-96 flex items-center justify-center bg-gray-50 border-2 border-dashed border-gray-300 m-6 rounded-lg">
+                <div class="text-center">
+                    <i class="fas fa-file-alt text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-lg font-medium text-gray-600">Data Perkara</p>
+                    <p class="text-sm text-gray-500 mt-2">Tabel data perkara akan ditampilkan di sini</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
