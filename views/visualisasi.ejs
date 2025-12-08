@@ -4,195 +4,422 @@
     <div class="mb-8">
         <div class="sm:flex sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Visualisasi Data</h1>
+                <h1 class="text-3xl font-bold text-gray-900">Visualisasi Data Clustering</h1>
                 <p class="mt-2 text-sm text-gray-600">
-                    Visualisasi interaktif hasil analisis perkara pidana
+                    Pilih grafik untuk mengeksplorasi tren perkara pidana berdasarkan hasil clustering K-Means.
                 </p>
+                <% if (rowLimitInfo) { %>
+                    <p class="mt-2 text-xs text-amber-600 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        <%= rowLimitInfo %>
+                    </p>
+                <% } %>
             </div>
-            <div class="mt-4 sm:mt-0">
-                <button type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200">
-                    <i class="fas fa-download mr-2"></i>
-                    Export Visualisasi
+            <div class="mt-4 sm:mt-0 flex items-center space-x-3">
+                <div class="text-sm text-gray-500">
+                    <div>Total data terproses: <span class="font-semibold text-gray-900"><%= clusteringSummary && clusteringSummary.totalSamples ? clusteringSummary.totalSamples.toLocaleString('id-ID') : '-' %></span></div>
+                    <div>Total cluster: <span class="font-semibold text-gray-900"><%= clusteringSummary && clusteringSummary.totalClusters ? clusteringSummary.totalClusters : '-' %></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (!hasClusteredData) { %>
+    <div class="bg-white border border-dashed border-gray-300 rounded-xl p-10 text-center">
+        <div class="flex flex-col items-center space-y-4">
+            <span class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-blue-50 text-blue-600">
+                <i class="fas fa-exclamation-circle text-3xl"></i>
+            </span>
+            <h2 class="text-2xl font-semibold text-gray-900">Belum Ada Data Clustering</h2>
+            <p class="text-sm text-gray-500 max-w-lg">
+                Jalankan proses clustering terlebih dahulu untuk menampilkan visualisasi. Pergi ke halaman Clustering dan jalankan K-Means agar grafik dapat ditampilkan.
+            </p>
+            <a href="/clustering" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <i class="fas fa-project-diagram mr-2"></i>
+                Ke Halaman Clustering
+            </a>
+        </div>
+    </div>
+    <% } else { %>
+
+    <!-- Chart Selector -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <% chartOptions.forEach(function(chart) { %>
+            <button
+                class="chart-card w-full bg-white border border-gray-200 rounded-lg p-4 text-left transition-all duration-200 hover:shadow-md focus:outline-none"
+                data-chart-key="<%= chart.key %>"
+            >
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mr-4">
+                        <i class="fas <%= chart.icon %> text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-900"><%= chart.title %></p>
+                        <p class="text-xs text-gray-500 mt-1"><%= chart.description %></p>
+                    </div>
+                </div>
+            </button>
+        <% }); %>
+    </div>
+
+    <!-- Chart Canvas -->
+    <div class="bg-white shadow rounded-xl border border-gray-100 mb-8">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div>
+                <h3 id="chartTitle" class="text-lg font-semibold text-gray-900">Perbandingan Perkara Tahunan</h3>
+                <p id="chartDescription" class="text-sm text-gray-500">Line chart jumlah perkara per tahun berdasarkan hasil clustering.</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <select id="chartYearFilter" class="hidden px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    
+                </select>
+                <button id="downloadChartBtn" class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    <i class="fas fa-download mr-2"></i>Unduh PNG
                 </button>
             </div>
         </div>
-    </div>
-    
-    <!-- Chart Type Selection -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <% availableCharts.forEach(function(chart, index) { %>
-        <div class="bg-white p-4 rounded-lg border border-gray-200 text-center cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-colors duration-200">
-            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                <% if (chart === 'Line Chart') { %>
-                    <i class="fas fa-chart-line text-blue-600 text-xl"></i>
-                <% } else if (chart === 'Bar Chart') { %>
-                    <i class="fas fa-chart-bar text-blue-600 text-xl"></i>
-                <% } else if (chart === 'Scatter Plot') { %>
-                    <i class="fas fa-project-diagram text-blue-600 text-xl"></i>
-                <% } else { %>
-                    <i class="fas fa-chart-pie text-blue-600 text-xl"></i>
-                <% } %>
-            </div>
-            <p class="text-sm font-medium text-gray-900"><%= chart %></p>
-        </div>
-        <% }); %>
-    </div>
-    
-    <!-- Main Visualizations -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Tren Perkara -->
-        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold text-gray-900">Tren Perkara Bulanan</h3>
-                    <select class="text-sm border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                        <option>2024</option>
-                        <option>2023</option>
-                        <option>2022</option>
-                    </select>
-                </div>
-            </div>
-            <div class="p-6">
-                <div class="chart-container">
-                    <div class="text-center">
-                        <i class="fas fa-chart-line text-4xl text-gray-400 mb-4"></i>
-                        <p class="text-lg font-medium text-gray-600">Line Chart</p>
-                        <p class="text-sm text-gray-500 mt-2">Tren perkara per bulan</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Distribusi Kategori -->
-        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold text-gray-900">Distribusi Kategori</h3>
-                    <button class="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200">
-                        <i class="fas fa-expand-arrows-alt"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="p-6">
-                <div class="chart-container">
-                    <div class="text-center">
-                        <i class="fas fa-chart-pie text-4xl text-gray-400 mb-4"></i>
-                        <p class="text-lg font-medium text-gray-600">Pie Chart</p>
-                        <p class="text-sm text-gray-500 mt-2">Distribusi jenis perkara</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Clustering Visualization -->
-    <div class="bg-white shadow-sm rounded-lg border border-gray-200 mb-8">
-        <div class="px-6 py-4 border-b border-gray-200">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Visualisasi Clustering DBSCAN</h3>
-                <div class="flex items-center space-x-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                        5 Clusters
-                    </span>
-                    <button class="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200">
-                        <i class="fas fa-cog"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
         <div class="p-6">
-            <div class="chart-container" style="height: 500px;">
-                <div class="text-center">
-                    <i class="fas fa-project-diagram text-4xl text-gray-400 mb-4"></i>
-                    <p class="text-lg font-medium text-gray-600">3D Scatter Plot</p>
-                    <p class="text-sm text-gray-500 mt-2">Visualisasi hasil clustering dengan warna berbeda untuk setiap cluster</p>
-                </div>
+            <div class="chart-container" style="height: 420px;">
+                <canvas id="visualizationCanvas"></canvas>
+            </div>
+            <div id="chartEmptyState" class="hidden text-center py-12 text-gray-500">
+                <i class="fas fa-chart-bar text-4xl text-gray-300 mb-4"></i>
+                <p class="text-lg font-semibold text-gray-700">Data tidak tersedia</p>
+                <p class="text-sm text-gray-500">Pilih chart lain atau jalankan clustering ulang.</p>
             </div>
         </div>
     </div>
-    
-    <!-- Statistics and Filters -->
+
+    <!-- Insights Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Filter Panel -->
-        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Filter Data</h3>
-            </div>
-            <div class="p-6">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Periode</label>
-                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                            <option>Semua Periode</option>
-                            <option>2024</option>
-                            <option>2023</option>
-                            <option>2022</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Perkara</label>
-                        <div class="space-y-2">
-                            <label class="flex items-center">
-                                <input type="checkbox" checked class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-sm text-gray-700">Pencurian</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" checked class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-sm text-gray-700">Narkoba</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-sm text-gray-700">Kekerasan</span>
-                            </label>
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Ringkasan Cluster</h4>
+            <% if (analysisData && analysisData.clusterData && analysisData.clusterData.length) { %>
+                <div class="space-y-3">
+                    <% analysisData.clusterData.forEach(function(cluster) { %>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900"><%= cluster.cluster %></p>
+                                <p class="text-xs text-gray-500"><%= cluster.percentage %>% dari total</p>
+                            </div>
+                            <p class="text-sm font-semibold text-blue-600"><%= cluster.count.toLocaleString('id-ID') %></p>
                         </div>
-                    </div>
-                    <button class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                        Terapkan Filter
-                    </button>
+                    <% }); %>
                 </div>
-            </div>
+            <% } else { %>
+                <p class="text-sm text-gray-500">Belum ada ringkasan cluster yang tersedia.</p>
+            <% } %>
         </div>
-        
-        <!-- Statistics -->
-        <div class="lg:col-span-2 bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Statistik Visualisasi</h3>
-            </div>
-            <div class="p-6">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-blue-600"><%= totalVisualisasi %></div>
-                        <div class="text-sm text-gray-500">Total Visualisasi</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-green-600">5</div>
-                        <div class="text-sm text-gray-500">Cluster Aktif</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-purple-600">1,234</div>
-                        <div class="text-sm text-gray-500">Data Points</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold text-orange-600">23</div>
-                        <div class="text-sm text-gray-500">Noise Points</div>
-                    </div>
+
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Tren Tahunan</h4>
+            <% if (analysisData && analysisData.yearData && analysisData.yearData.length) { %>
+                <div class="space-y-3">
+                    <% analysisData.yearData.slice(-4).reverse().forEach(function(item) { %>
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-medium text-gray-900"><%= item.year %></p>
+                            <p class="text-sm font-semibold text-emerald-600"><%= item.count.toLocaleString('id-ID') %></p>
+                        </div>
+                    <% }); %>
                 </div>
-                
-                <div class="mt-6 pt-6 border-t border-gray-200">
-                    <h4 class="text-sm font-semibold text-gray-900 mb-4">Aksi Cepat</h4>
-                    <div class="flex flex-wrap gap-2">
-                        <button class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                            <i class="fas fa-download mr-2"></i>Export PNG
-                        </button>
-                        <button class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                            <i class="fas fa-file-pdf mr-2"></i>Export PDF
-                        </button>
-                        <button class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                            <i class="fas fa-share mr-2"></i>Bagikan
-                        </button>
-                    </div>
+            <% } else { %>
+                <p class="text-sm text-gray-500">Data tren tahunan belum tersedia.</p>
+            <% } %>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-100 p-6">
+            <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Klasifikasi Teratas</h4>
+            <% if (analysisData && analysisData.klasifikasiData && analysisData.klasifikasiData.length) { %>
+                <div class="space-y-3">
+                    <% analysisData.klasifikasiData.slice(0, 5).forEach(function(item, index) { %>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-6 text-sm font-semibold text-gray-500"><%= index + 1 %>.</span>
+                                <span class="text-sm font-medium text-gray-900"><%= item.label %></span>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-purple-600"><%= item.count.toLocaleString('id-ID') %></p>
+                                <p class="text-xs text-gray-500"><%= item.percentage %>%</p>
+                            </div>
+                        </div>
+                    <% }); %>
                 </div>
-            </div>
+            <% } else { %>
+                <p class="text-sm text-gray-500">Belum ada data klasifikasi.</p>
+            <% } %>
         </div>
     </div>
+    <% } %>
 </div>
+
+<!-- Chart.js Integration Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const analysisData = <%- JSON.stringify(analysisData || null) %>;
+        const scatterData = <%- JSON.stringify(scatterData || null) %>;
+        const chartOptions = <%- JSON.stringify(chartOptions || []) %>;
+
+        const chartTitleEl = document.getElementById('chartTitle');
+        const chartDescEl = document.getElementById('chartDescription');
+        const chartYearFilter = document.getElementById('chartYearFilter');
+        const downloadBtn = document.getElementById('downloadChartBtn');
+        const chartCards = document.querySelectorAll('.chart-card');
+        const canvas = document.getElementById('visualizationCanvas');
+        const emptyState = document.getElementById('chartEmptyState');
+
+        let activeChartKey = chartOptions.length ? chartOptions[0].key : null;
+        let chartInstance = null;
+
+        function setYearFilterOptions(years = []) {
+            if (!chartYearFilter) return;
+            if (!years.length) {
+                chartYearFilter.classList.add('hidden');
+                return;
+            }
+            chartYearFilter.classList.remove('hidden');
+            chartYearFilter.innerHTML = '<option value="all">Semua Tahun</option>';
+            years.forEach((year) => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                chartYearFilter.appendChild(option);
+            });
+        }
+
+        function destroyChart() {
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+        }
+
+        function toggleEmptyState(show) {
+            if (!emptyState || !canvas) return;
+            if (show) {
+                emptyState.classList.remove('hidden');
+                canvas.parentElement.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                canvas.parentElement.classList.remove('hidden');
+            }
+        }
+
+        function renderChart(chartKey, filterYear = 'all') {
+            if (!canvas || !analysisData) {
+                toggleEmptyState(true);
+                return;
+            }
+            const ctx = canvas.getContext('2d');
+            if (!ctx || typeof Chart === 'undefined') {
+                toggleEmptyState(true);
+                return;
+            }
+
+            const chartConfig = chartOptions.find((item) => item.key === chartKey);
+            if (!chartConfig) {
+                toggleEmptyState(true);
+                return;
+            }
+
+            chartTitleEl.textContent = chartConfig.title;
+            chartDescEl.textContent = chartConfig.description;
+
+            destroyChart();
+
+            const colors = [
+                '#2563EB', '#DB2777', '#059669', '#F97316',
+                '#7C3AED', '#0EA5E9', '#10B981', '#F59E0B',
+            ];
+
+            switch (chartKey) {
+                case 'annualTrend': {
+                    const data = analysisData.lineChartData || null;
+                    if (!data || !data.labels || !data.datasets || !data.datasets.length) {
+                        toggleEmptyState(true);
+                        return;
+                    }
+
+                    toggleEmptyState(false);
+                    chartYearFilter.classList.add('hidden');
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            tension: 0.35,
+                            plugins: {
+                                legend: { display: true },
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: { display: true, text: 'Jumlah Perkara' },
+                                },
+                            },
+                        },
+                    });
+                    break;
+                }
+                case 'classificationTrend': {
+                    const data = analysisData.classificationTrendData || null;
+                    if (!data || !data.labels || !data.datasets || !data.datasets.length) {
+                        toggleEmptyState(true);
+                        return;
+                    }
+
+                    toggleEmptyState(false);
+                    chartYearFilter.classList.add('hidden');
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { stacked: true },
+                                y: {
+                                    stacked: true,
+                                    beginAtZero: true,
+                                    title: { display: true, text: 'Jumlah Perkara' },
+                                },
+                            },
+                        },
+                    });
+                    break;
+                }
+                case 'clusteringScatter': {
+                    const scatter = (scatterData && scatterData.points && scatterData.points.length)
+                        ? scatterData
+                        : analysisData.scatterData;
+
+                    if (!scatter || !scatter.points || !scatter.points.length) {
+                        toggleEmptyState(true);
+                        return;
+                    }
+
+                    toggleEmptyState(false);
+                    chartYearFilter.classList.add('hidden');
+
+                    const clusterGroups = {};
+                    scatter.points.forEach((point) => {
+                        const cluster = point.cluster ?? -1;
+                        if (!clusterGroups[cluster]) {
+                            clusterGroups[cluster] = [];
+                        }
+                        clusterGroups[cluster].push({ x: point.x, y: point.y });
+                    });
+
+                    const datasets = Object.keys(clusterGroups)
+                        .sort((a, b) => Number(a) - Number(b))
+                        .map((cluster, idx) => ({
+                            label: cluster === '-1' ? 'Noise' : `Cluster ${cluster}`,
+                            data: clusterGroups[cluster],
+                            backgroundColor: colors[idx % colors.length] + '80',
+                            borderColor: colors[idx % colors.length],
+                            pointRadius: 4,
+                        }));
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'scatter',
+                        data: { datasets },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'right' },
+                            },
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: scatter.axes && scatter.axes.x ? scatter.axes.x : 'Komponen 1',
+                                    },
+                                },
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: scatter.axes && scatter.axes.y ? scatter.axes.y : 'Komponen 2',
+                                    },
+                                },
+                            },
+                        },
+                    });
+                    break;
+                }
+                case 'clusterComparison': {
+                    const data = analysisData.clusterComparisonData || null;
+                    if (!data || !data.labels || !data.datasets || !data.datasets.length) {
+                        toggleEmptyState(true);
+                        return;
+                    }
+
+                    toggleEmptyState(false);
+                    chartYearFilter.classList.add('hidden');
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'doughnut',
+                        data,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '65%',
+                            plugins: {
+                                legend: { position: 'bottom' },
+                            },
+                        },
+                    });
+                    break;
+                }
+                default: {
+                    toggleEmptyState(true);
+                }
+            }
+        }
+
+        function handleChartCardClick(event) {
+            const target = event.currentTarget;
+            const chartKey = target.getAttribute('data-chart-key');
+            if (!chartKey || chartKey === activeChartKey) return;
+
+            activeChartKey = chartKey;
+            chartCards.forEach((card) => card.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50'));
+            target.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50');
+
+            renderChart(chartKey, 'all');
+        }
+
+        chartCards.forEach((card, index) => {
+            card.addEventListener('click', handleChartCardClick);
+            if (index === 0) {
+                card.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50');
+            }
+        });
+
+        if (chartYearFilter) {
+            chartYearFilter.addEventListener('change', (event) => {
+                const filter = event.target.value || 'all';
+                renderChart(activeChartKey, filter);
+            });
+        }
+
+        if (downloadBtn && canvas) {
+            downloadBtn.addEventListener('click', () => {
+                if (!chartInstance) return;
+                const link = document.createElement('a');
+                link.download = `${activeChartKey || 'visualisasi'}.png`;
+                link.href = chartInstance.toBase64Image();
+                link.click();
+            });
+        }
+
+        if (activeChartKey) {
+            renderChart(activeChartKey);
+        } else {
+            toggleEmptyState(true);
+        }
+    });
+</script>

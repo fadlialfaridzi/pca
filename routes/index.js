@@ -1,30 +1,34 @@
 var express = require('express');
+var path = require('path');
+var fs = require('fs');
+var multer = require('multer');
+
 var router = express.Router();
 
+var dashboardController = require('../controller/dashboardController');
+var importController = require('../controller/importController');
+var clusteringController = require('../controller/clusteringController');
+var visualisasiController = require('../controller/visualisasiController');
+var laporanController = require('../controller/laporanController');
+
+var uploadDir = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+var upload = multer({ dest: uploadDir });
+
 /* GET dashboard page (home). */
-router.get('/', function(req, res, next) {
-  // Sample data for dashboard
-  const dashboardData = {
-    title: 'Dashboard',
-    totalPerkara: '1,234',
-    perkaraSelesai: '987',
-    perkaraProses: '247',
-    totalCluster: '5'
-  };
-  res.render('dashboard', dashboardData);
-});
+router.get('/', dashboardController.renderDashboard);
 
 /* GET dashboard page (alternative route). */
-router.get('/dashboard', function(req, res, next) {
-  const dashboardData = {
-    title: 'Dashboard',
-    totalPerkara: '1,234',
-    perkaraSelesai: '987',
-    perkaraProses: '247',
-    totalCluster: '5'
-  };
-  res.render('dashboard', dashboardData);
-});
+router.get('/dashboard', dashboardController.renderDashboard);
+
+/* GET trend chart data API. */
+router.get('/api/dashboard/trend', dashboardController.getTrendChart);
+
+/* GET kategori chart data API. */
+router.get('/api/dashboard/kategori', dashboardController.getKategoriChart);
 
 /* GET data perkara page. */
 router.get('/data-perkara', function(req, res, next) {
@@ -38,45 +42,28 @@ router.get('/data-perkara', function(req, res, next) {
 });
 
 /* GET import data page. */
-router.get('/import-data', function(req, res, next) {
-  res.render('import-data', { 
-    title: 'Import Data',
-    supportedFormats: ['CSV', 'Excel', 'JSON']
-  });
-});
+router.get('/import-data', importController.renderImportPage);
+
+/* POST import data page. */
+router.post('/import-data', upload.single('datasetFile'), importController.handleImport);
 
 /* GET clustering page. */
-router.get('/clustering', function(req, res, next) {
-  const clusteringData = {
-    title: 'Clustering DBSCAN',
-    totalCluster: '5',
-    eps: '0.5',
-    minSamples: '5',
-    noisePoints: '23'
-  };
-  res.render('clustering', clusteringData);
-});
+router.get('/clustering', clusteringController.renderClustering);
+
+/* POST preprocessing trigger. */
+router.post('/clustering/preprocess', clusteringController.runPreprocessing);
+
+/* POST clustering execution. */
+router.post('/clustering/run', clusteringController.runClustering);
 
 /* GET visualisasi page. */
-router.get('/visualisasi', function(req, res, next) {
-  const visualData = {
-    title: 'Visualisasi',
-    availableCharts: ['Line Chart', 'Bar Chart', 'Scatter Plot', 'Pie Chart'],
-    totalVisualisasi: '12'
-  };
-  res.render('visualisasi', visualData);
-});
+router.get('/visualisasi', visualisasiController.renderVisualisasi);
 
 /* GET laporan page. */
-router.get('/laporan', function(req, res, next) {
-  const laporanData = {
-    title: 'Laporan',
-    totalLaporan: '45',
-    laporanBulanIni: '8',
-    formatTersedia: ['PDF', 'Excel', 'Word']
-  };
-  res.render('laporan', laporanData);
-});
+router.get('/laporan', laporanController.renderLaporan);
+
+/* GET generate PDF laporan. */
+router.get('/laporan/pdf', laporanController.generatePDF);
 
 /* GET pengaturan page. */
 router.get('/pengaturan', function(req, res, next) {
@@ -96,7 +83,7 @@ router.get('/tentang', function(req, res, next) {
     version: '1.0.0',
     developer: 'Tim Pengembang Sistem',
     institution: 'Pengadilan Negeri Padang',
-    method: 'Clustering DBSCAN'
+    method: 'K-Means Clustering'
   };
   res.render('tentang', tentangData);
 });

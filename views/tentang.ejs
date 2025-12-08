@@ -38,7 +38,9 @@
                 Pengembang
             </div>
             <div class="text-xl font-bold text-gray-900">
-                <%= developer %>
+                Hafiz Muhammad Faqih <br>
+                Ervizon Fariz <br>
+                Fadli Alfaridzi
             </div>
         </div>
         
@@ -62,7 +64,7 @@
                 Metode
             </div>
             <div class="text-xl font-bold text-gray-900">
-                DBSCAN
+                K-Means
             </div>
         </div>
     </div>
@@ -78,21 +80,23 @@
                     <p class="mb-4">
                         Sistem Dashboard Analisis Tren Perkara Pidana adalah aplikasi web yang dirancang untuk membantu 
                         Pengadilan Negeri Padang dalam menganalisis pola dan tren perkara pidana menggunakan metode 
-                        clustering DBSCAN (Density-Based Spatial Clustering of Applications with Noise).
+                        clustering K-Means (K-Means Clustering Algorithm).
                     </p>
                     <p class="mb-4">
                         Sistem ini memungkinkan pengguna untuk:
                     </p>
                     <ul class="list-disc list-inside space-y-2 mb-4">
                         <li>Mengelola data perkara pidana</li>
-                        <li>Melakukan analisis clustering otomatis</li>
+                        <li>Melakukan analisis clustering otomatis dengan K-Means</li>
                         <li>Visualisasi hasil analisis dalam bentuk grafik interaktif</li>
-                        <li>Menghasilkan laporan analisis tren perkara</li>
+                        <li>Menghasilkan laporan analisis tren perkara dalam format PDF</li>
                         <li>Memantau statistik perkara secara real-time</li>
+                        <li>Menganalisis distribusi cluster dan karakteristik masing-masing kelompok</li>
                     </ul>
                     <p>
-                        Dengan menggunakan algoritma DBSCAN, sistem dapat mengidentifikasi pola-pola tersembunyi 
-                        dalam data perkara dan mengelompokkan kasus-kasus yang memiliki karakteristik serupa.
+                        Dengan menggunakan algoritma K-Means, sistem dapat mengidentifikasi pola-pola tersembunyi 
+                        dalam data perkara dan mengelompokkan kasus-kasus yang memiliki karakteristik serupa ke dalam 
+                        sejumlah cluster yang telah ditentukan.
                     </p>
                 </div>
             </div>
@@ -100,31 +104,33 @@
         
         <div class="bg-white shadow-sm rounded-lg border border-gray-200">
             <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Metode DBSCAN</h3>
+                <h3 class="text-lg font-semibold text-gray-900">Metode K-Means</h3>
             </div>
             <div class="p-6">
                 <div class="prose prose-sm text-gray-600">
                     <p class="mb-4">
-                        DBSCAN (Density-Based Spatial Clustering of Applications with Noise) adalah algoritma 
-                        clustering yang mengelompokkan data berdasarkan kepadatan (density) titik data.
+                        K-Means adalah algoritma clustering yang membagi data menjadi k cluster berdasarkan 
+                        jarak (distance) antara titik data dengan centroid (pusat) cluster. Algoritma ini 
+                        bekerja dengan mengiterasi untuk meminimalkan varians dalam setiap cluster.
                     </p>
                     <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                        <h4 class="font-semibold text-blue-900 mb-2">Keunggulan DBSCAN:</h4>
+                        <h4 class="font-semibold text-blue-900 mb-2">Keunggulan K-Means:</h4>
                         <ul class="list-disc list-inside space-y-1 text-blue-800">
-                            <li>Dapat menemukan cluster dengan bentuk arbitrary</li>
-                            <li>Tidak perlu menentukan jumlah cluster di awal</li>
-                            <li>Dapat mengidentifikasi noise/outlier</li>
-                            <li>Robust terhadap outlier</li>
+                            <li>Mudah diimplementasikan dan efisien untuk dataset besar</li>
+                            <li>Menghasilkan cluster yang kompak dan terpisah dengan jelas</li>
+                            <li>Cocok untuk data numerik dengan distribusi spherical</li>
+                            <li>Dapat menentukan jumlah cluster optimal menggunakan Elbow Method</li>
+                            <li>Hasil clustering mudah diinterpretasikan</li>
                         </ul>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div class="text-center p-3 bg-gray-50 rounded-lg">
-                            <div class="text-lg font-bold text-purple-600">ε (Epsilon)</div>
-                            <div class="text-xs text-gray-500">Jarak maksimum</div>
+                            <div class="text-lg font-bold text-purple-600">k</div>
+                            <div class="text-xs text-gray-500">Jumlah Cluster</div>
                         </div>
                         <div class="text-center p-3 bg-gray-50 rounded-lg">
-                            <div class="text-lg font-bold text-green-600">MinPts</div>
-                            <div class="text-xs text-gray-500">Minimum sampel</div>
+                            <div class="text-lg font-bold text-green-600">Centroid</div>
+                            <div class="text-xs text-gray-500">Pusat Cluster</div>
                         </div>
                     </div>
                 </div>
@@ -173,18 +179,34 @@
                 
                 <div class="text-center">
                     <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-chart-bar text-orange-600 text-xl"></i>
+                        <i class="fab fa-python text-orange-600 text-xl"></i>
                     </div>
-                    <div class="text-sm font-medium text-gray-900">Chart.js</div>
+                    <div class="text-sm font-medium text-gray-900">Python</div>
+                    <div class="text-xs text-gray-500">ML Processing</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-chart-line text-red-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Matplotlib</div>
+                    <div class="text-xs text-gray-500">Visualisasi</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-chart-area text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="text-sm font-medium text-gray-900">Seaborn</div>
                     <div class="text-xs text-gray-500">Visualisasi</div>
                 </div>
                 
                 <div class="text-center">
                     <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-database text-purple-600 text-xl"></i>
+                        <i class="fas fa-file-pdf text-purple-600 text-xl"></i>
                     </div>
-                    <div class="text-sm font-medium text-gray-900">Database</div>
-                    <div class="text-xs text-gray-500">Data Storage</div>
+                    <div class="text-sm font-medium text-gray-900">PDFKit</div>
+                    <div class="text-xs text-gray-500">PDF Generator</div>
                 </div>
             </div>
         </div>
@@ -202,15 +224,15 @@
                     <div class="space-y-2 text-sm text-gray-600">
                         <div class="flex items-center">
                             <i class="fas fa-envelope text-gray-400 mr-3"></i>
-                            <span>developer@pengadilan.go.id</span>
+                            <span>2311523003_fadli@student.unand.ac.id</span>
                         </div>
                         <div class="flex items-center">
                             <i class="fas fa-phone text-gray-400 mr-3"></i>
-                            <span>+62 751 123456</span>
+                            <span>+62 81234567890</span>
                         </div>
                         <div class="flex items-center">
                             <i class="fas fa-globe text-gray-400 mr-3"></i>
-                            <span>www.pn-padang.go.id</span>
+                            <span>https://sipp.pn-padang.go.id/</span>
                         </div>
                     </div>
                 </div>

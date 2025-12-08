@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Hasil Clustering</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #8B5CF6;
+        }
+        
+        .header h1 {
+            color: #8B5CF6;
+            font-size: 24pt;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 10pt;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+        
+        .section-title {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #8B5CF6;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 9pt;
+            color: #6B7280;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .cluster-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .cluster-card {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .cluster-label {
+            font-size: 9pt;
+            color: #6B7280;
+            margin-bottom: 5px;
+        }
+        
+        .cluster-count {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #8B5CF6;
+            margin-bottom: 3px;
+        }
+        
+        .cluster-percentage {
+            font-size: 8pt;
+            color: #9CA3AF;
+        }
+        
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 9pt;
+            page-break-inside: avoid;
+        }
+        
+        table thead {
+            background: #8B5CF6;
+            color: white;
+        }
+        
+        table th {
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 8pt;
+        }
+        
+        table td {
+            padding: 8px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        
+        table tbody tr:nth-child(even) {
+            background: #F9FAFB;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-item {
+            padding: 10px;
+            background: #F9FAFB;
+            border-left: 3px solid #8B5CF6;
+        }
+        
+        .info-label {
+            font-size: 9pt;
+            color: #6B7280;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #E5E7EB;
+            text-align: center;
+            font-size: 8pt;
+            color: #9CA3AF;
+        }
+        
+        @media print {
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Laporan Hasil Clustering K-Means</h1>
+        <p>Dibuat pada: <%= generatedAt %></p>
+    </div>
+
+    <!-- Statistik Ringkas -->
+    <div class="section">
+        <div class="section-title">Statistik Ringkas</div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Cluster</div>
+                <div class="stat-value"><%= totalClusters || 0 %></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Jumlah Cluster (k)</div>
+                <div class="stat-value"><%= nClusters || 0 %></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Data</div>
+                <div class="stat-value"><%= totalRows ? totalRows.toLocaleString('id-ID') : '0' %></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ringkasan Cluster -->
+    <% if (clusteringSummary && clusteringSummary.clusterCounts && clusteringSummary.clusterCounts.length > 0) { %>
+    <div class="section">
+        <div class="section-title">Ringkasan Cluster</div>
+        <div class="cluster-summary">
+            <% clusteringSummary.clusterCounts.forEach(function(clusterCount, index) { %>
+            <div class="cluster-card">
+                <div class="cluster-label">Cluster <%= clusterCount.cluster || index %></div>
+                <div class="cluster-count"><%= clusterCount.count ? clusterCount.count.toLocaleString('id-ID') : '0' %></div>
+                <div class="cluster-percentage"><%= clusterCount.percentage ? clusterCount.percentage.toFixed(2) : '0' %>% dari total</div>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Visualisasi Scatter Plot -->
+    <% if (chartBase64 && chartBase64.length > 0) { %>
+    <div class="section">
+        <div class="section-title">Visualisasi Hasil Clustering</div>
+        <div class="chart-container">
+            <img src="data:image/png;base64,<%= chartBase64 %>" alt="Scatter Plot Clustering" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" onerror="console.error('Image failed to load')" />
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Detail Hasil Clustering -->
+    <% if (clusteringTable && clusteringTable.headers && clusteringTable.headers.length > 0 && clusteringTable.rows && clusteringTable.rows.length > 0) { %>
+    <div class="section">
+        <div class="section-title">Detail Hasil Clustering</div>
+        <table>
+            <thead>
+                <tr>
+                    <% 
+                    var headerLabels = {
+                        'cluster': 'Cluster',
+                        'klasifikasi': 'Jenis Perkara Pidana',
+                        'f_e_klasifikasi': 'F_E_Klasifikasi',
+                        'tahun_registrasi': 'Tahun Registrasi',
+                        'status': 'Status',
+                        'lama_proses': 'Lama Proses'
+                    };
+                    clusteringTable.headers.forEach(function(header) { 
+                        var displayHeader = headerLabels[header.toLowerCase()] || header;
+                    %>
+                    <th><%= displayHeader %></th>
+                    <% }); %>
+                </tr>
+            </thead>
+            <tbody>
+                <% clusteringTable.rows.forEach(function(row) { %>
+                <tr>
+                    <% clusteringTable.headers.forEach(function(header) { %>
+                    <td><%= row[header] !== undefined ? row[header] : '' %></td>
+                    <% }); %>
+                </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        <p style="font-size: 9pt; color: #6B7280; margin-top: 10px;">
+            Menampilkan <strong><%= clusteringTable.rows ? clusteringTable.rows.length : 0 %></strong> dari <strong><%= clusteringTable.totalRows ? clusteringTable.totalRows.toLocaleString('id-ID') : '0' %></strong> total data
+        </p>
+    </div>
+    <% } %>
+
+    <!-- Informasi Tambahan -->
+    <% if (clusteringSummary) { %>
+    <div class="section">
+        <div class="section-title">Informasi Clustering</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Jumlah Cluster</div>
+                <div class="info-value"><%= nClusters || '-' %></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Cluster</div>
+                <div class="info-value"><%= totalClusters || '-' %></div>
+            </div>
+            <% if (clusteringSummary.inertia !== null && clusteringSummary.inertia !== undefined) { %>
+            <div class="info-item">
+                <div class="info-label">Inertia</div>
+                <div class="info-value">
+                    <%= typeof clusteringSummary.inertia === 'number' ? clusteringSummary.inertia.toFixed(2) : clusteringSummary.inertia %>
+                </div>
+            </div>
+            <% } %>
+            <div class="info-item">
+                <div class="info-label">Total Sampel</div>
+                <div class="info-value"><%= clusteringSummary.totalSamples ? clusteringSummary.totalSamples.toLocaleString('id-ID') : '-' %></div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <div class="footer">
+        <p>Laporan ini dihasilkan secara otomatis oleh Sistem Analisis Clustering K-Means</p>
+    </div>
+</body>
+</html>
+
+

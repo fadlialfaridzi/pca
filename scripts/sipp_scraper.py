@@ -9,6 +9,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from datetime import datetime
 import requests
 from bs4 import BeautifulSoup
 
@@ -24,6 +25,8 @@ DEFAULT_MAX_PAGES = int(os.getenv("SIPP_MAX_PAGES", "1"))
 DEFAULT_START_PAGE = int(os.getenv("SIPP_START_PAGE", "1"))
 DEFAULT_DELAY = float(os.getenv("SIPP_PAGE_DELAY", "0"))
 DEFAULT_SORT_COL = os.getenv("SIPP_SORT_COL", "2")
+DEFAULT_FETCH_RETRIES = int(os.getenv("SIPP_FETCH_RETRIES", "3"))
+DEFAULT_FETCH_BACKOFF = float(os.getenv("SIPP_FETCH_BACKOFF", "2"))
 
 
 @dataclass
@@ -37,10 +40,50 @@ class CaseRecord:
     detail_link: Optional[str]
 
 
-def fetch_html(url: str) -> str:
-    response = requests.get(url, timeout=45, headers={"User-Agent": USER_AGENT})
-    response.raise_for_status()
-    return response.text
+def create_session() -> requests.Session:
+    session = requests.Session()
+    session.headers.update(
+        {
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Connection": "keep-alive",
+            "Upgrade-Insecure-Requests": "1",
+        }
+    )
+    return session
+
+
+def fetch_html(
+    url: str,
+    *,
+    session: requests.Session,
+    referer: Optional[str] = None,
+    retries: int = DEFAULT_FETCH_RETRIES,
+    backoff: float = DEFAULT_FETCH_BACKOFF,
+) -> str:
+    attempt = 0
+    while True:
+        attempt += 1
+        headers = {}
+        if referer:
+            headers["Referer"] = referer
+
+        response = session.get(url, timeout=45, headers=headers)
+
+        try:
+            response.raise_for_status()
+            return response.text
+        except requests.HTTPError as exc:
+            status_code = exc.response.status_code if exc.response else None
+            retriable = status_code in {403, 415, 429, 500, 502, 503, 504}
+            if attempt >= max(1, retries) or not retriable:
+                raise
+            sleep_time = backoff * attempt
+            print(
+                f"[SIPP Scraper] Permintaan ke {url} gagal (status {status_code}). Ulangi dalam {sleep_time:.1f} detik..."
+            )
+            time.sleep(sleep_time)
 
 
 def _find_cases_table(soup: BeautifulSoup):
@@ -48,6 +91,7 @@ def _find_cases_table(soup: BeautifulSoup):
     if table:
         return table
     return soup.select_one("table.cssTable")
+
 
 
 def parse_cases(html: str, source_url: str = "") -> List[CaseRecord]:
@@ -66,21 +110,34 @@ def parse_cases(html: str, source_url: str = "") -> List[CaseRecord]:
         if cols[0].strip().lower() == "no":
             continue
 
-        link_tag = row.select_one("td a[href]")
-        detail_link = link_tag["href"] if link_tag else None
+        # Handle different date formats (e.g., '28 Nov 2025' or '28-11-2025')
+        try:
+            tanggal_register = datetime.strptime(cols[2], "%d %b %Y")  # Handling '28 Nov 2025'
+        except ValueError:
+            try:
+                tanggal_register = datetime.strptime(cols[2], "%d-%m-%Y")  # Handling '28-11-2025'
+            except ValueError:
+                print(f"Format tanggal tidak dikenali: {cols[2]}")
+                continue
 
-        record = CaseRecord(
-            nomor=cols[1],
-            tanggal_register=cols[2],
-            klasifikasi=cols[3],
-            para_pihak=cols[4],
-            status=cols[5],
-            lama_proses=cols[6],
-            detail_link=detail_link,
-        )
-        records.append(record)
+        # Only add records from 2020 onward
+        if tanggal_register.year >= 2020:
+            link_tag = row.select_one("td a[href]")
+            detail_link = link_tag["href"] if link_tag else None
+
+            record = CaseRecord(
+                nomor=cols[1],
+                tanggal_register=cols[2],
+                klasifikasi=cols[3],
+                para_pihak=cols[4],
+                status=cols[5],
+                lama_proses=cols[6],
+                detail_link=detail_link,
+            )
+            records.append(record)
 
     return records
+
 
 
 def extract_page_context(html: str) -> Tuple[Optional[str], Optional[int], Optional[int]]:
@@ -181,6 +238,18 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_SORT_COL,
         help="Kolom pengurutan yang digunakan oleh endpoint SIPP (default: %(default)s)",
     )
+    parser.add_argument(
+        "--retries",
+        type=int,
+        default=DEFAULT_FETCH_RETRIES,
+        help="Jumlah percobaan ulang saat permintaan halaman gagal (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--backoff",
+        type=float,
+        default=DEFAULT_FETCH_BACKOFF,
+        help="Faktor jeda eksponensial antar percobaan ulang (default: %(default)s)",
+    )
     return parser.parse_args()
 
 
@@ -211,11 +280,15 @@ def scrape_pages(
     last_page: Optional[int],
     sort_col: str,
     delay: float,
+    session: requests.Session,
+    retries: int,
+    backoff: float,
 ) -> List[CaseRecord]:
     records: List[CaseRecord] = []
     current_page = start_page
     final_page = last_page if last_page and last_page >= start_page else start_page
     first_page_used = False
+    previous_url: Optional[str] = None
 
     while current_page <= final_page:
         if current_page == 1 and not first_page_used:
@@ -224,12 +297,19 @@ def scrape_pages(
             first_page_used = True
         else:
             page_url = build_page_url(base_url, current_page, enc or "", sort_col)
-            html = fetch_html(page_url)
+            html = fetch_html(
+                page_url,
+                session=session,
+                referer=previous_url or base_url,
+                retries=retries,
+                backoff=backoff,
+            )
 
         print(f"[SIPP Scraper] Memproses halaman {current_page} ({page_url})")
         page_records = parse_cases(html, page_url)
         records.extend(page_records)
 
+        previous_url = page_url
         current_page += 1
         if delay > 0 and current_page <= final_page:
             time.sleep(delay)
@@ -243,8 +323,15 @@ def main() -> None:
     if args.start_page < 1:
         raise ValueError("start-page harus >= 1")
 
+    session = create_session()
+
     print("[SIPP Scraper] Mengambil metadata halaman awal...")
-    first_page_html = fetch_html(args.url)
+    first_page_html = fetch_html(
+        args.url,
+        session=session,
+        retries=args.retries,
+        backoff=args.backoff,
+    )
     enc, total_items, items_per_page = extract_page_context(first_page_html)
     print(
         f"[SIPP Scraper] Parameter enc ditemukan: {bool(enc)} | total perkara: {total_items} | per halaman: {items_per_page}"
@@ -269,6 +356,9 @@ def main() -> None:
         last_page=last_page,
         sort_col=args.sort_col,
         delay=args.delay,
+        session=session,
+        retries=args.retries,
+        backoff=args.backoff,
     )
 
     print(

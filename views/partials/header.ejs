@@ -1,14 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-</html>
-
 <!-- Header/Navbar Component -->
-<nav class="bg-white shadow-lg border-b border-gray-200 fixed w-full z-30 top-0">
+<nav class="bg-white border-b border-gray-200 fixed w-full z-30 top-0 pr-2">
     <div class="px-3 py-3 lg:px-5 lg:pl-3">
         <div class="flex items-center justify-between">
             <!-- Left side - Logo and Sidebar Toggle -->
@@ -28,7 +19,8 @@
                 <a href="/" class="flex ml-2 md:mr-24">
                     <div class="flex items-center">
                         <!-- Logo Icon -->
-                        <div class="w-8 h-8 mr-3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <div class="w-20 h-full mr-3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                            <img src="/images/logo.png" alt="Logo" class="w-full h-full">
                             <i class="fas fa-chart-line text-white text-sm"></i>
                         </div>
                         
@@ -45,68 +37,7 @@
                 </a>
             </div>
             
-            <!-- Right side - Navigation Menu and User Profile -->
-            <div class="flex items-center">
-                <!-- Desktop Navigation Menu -->
-                <div class="hidden lg:flex lg:space-x-8 mr-8">
-                    <a href="/" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                        <i class="fas fa-home mr-2"></i>Dashboard
-                    </a>
-                    <a href="/data-perkara" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                        <i class="fas fa-database mr-2"></i>Data Perkara
-                    </a>
-                    <a href="/clustering" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                        <i class="fas fa-project-diagram mr-2"></i>Clustering
-                    </a>
-                    <a href="/visualisasi" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                        <i class="fas fa-chart-bar mr-2"></i>Visualisasi
-                    </a>
-                    <a href="/tentang" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                        <i class="fas fa-info-circle mr-2"></i>Tentang
-                    </a>
-                </div>
-                
-                <!-- Notification Bell -->
-                <button type="button" class="p-2 mr-1 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-gray-300">
-                    <span class="sr-only">View notifications</span>
-                    <i class="fas fa-bell text-lg"></i>
-                </button>
-                
-                <!-- User Profile Dropdown -->
-                <div class="relative ml-3">
-                    <div>
-                        <button 
-                            type="button" 
-                            class="flex text-sm bg-gray-800 rounded-full focus:ring-4 focus:ring-gray-300" 
-                            id="user-menu-button" 
-                            aria-expanded="false" 
-                            data-bs-toggle="dropdown"
-                        >
-                            <span class="sr-only">Open user menu</span>
-                            <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                                <i class="fas fa-user text-white text-sm"></i>
-                            </div>
-                        </button>
-                    </div>
-                    
-                    <!-- Dropdown Menu -->
-                    <div class="dropdown-menu dropdown-menu-end mt-2 w-48 bg-white rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-5">
-                        <a href="/profile" class="dropdown-item flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            <i class="fas fa-user-circle mr-3 text-gray-400"></i>
-                            Profile
-                        </a>
-                        <a href="/settings" class="dropdown-item flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            <i class="fas fa-cog mr-3 text-gray-400"></i>
-                            Pengaturan
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/logout" class="dropdown-item flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            <i class="fas fa-sign-out-alt mr-3 text-gray-400"></i>
-                            Keluar
-                        </a>
-                    </div>
-                </div>
-            </div>
+            
         </div>
     </div>
 </nav>

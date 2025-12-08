@@ -1,25 +1,777 @@
-<!-- Clustering DBSCAN Page -->
+<!-- Clustering K-Means Page -->
 <div class="min-h-screen bg-gray-50">
     <!-- Page Header -->
     <div class="mb-8">
         <div class="sm:flex sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Clustering DBSCAN</h1>
+                <h1 class="text-3xl font-bold text-gray-900">Clustering K-Means</h1>
                 <p class="mt-2 text-sm text-gray-600">
-                    Analisis clustering perkara pidana menggunakan algoritma DBSCAN
+                    Analisis clustering perkara pidana menggunakan algoritma K-Means
                 </p>
             </div>
             <div class="mt-4 sm:mt-0">
-                <button type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200">
-                    <i class="fas fa-play mr-2"></i>
-                    Jalankan Clustering
-                </button>
+                
             </div>
         </div>
     </div>
-    
+
+    <!-- Data Pre-processing Section -->
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200 mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">Pra-pemrosesan Data</h3>
+                <span class="inline-flex items-center px-3 py-1 text-xs font-medium bg-purple-100 text-purple-700 rounded-full">
+                    Dataset Aktif:
+                    <span id="activeDatasetName" data-default-name="<%= datasetName ? datasetName : 'Belum ada dataset' %>" class="ml-1 font-semibold">
+                        <%= datasetName ? datasetName : 'Belum ada dataset' %>
+                    </span>
+                </span>
+            </div>
+        </div>
+        <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Dataset</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" disabled>
+                            <option>
+                                <%= datasetName ? datasetName : 'Belum ada dataset tersedia' %>
+                            </option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Dataset aktif diambil dari hasil impor terbaru.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                            <p class="text-xs uppercase tracking-wider text-gray-500">Total Baris</p>
+                            <p class="mt-1 text-xl font-semibold text-gray-900" data-summary="totalRows">
+                                <%= preprocessingSummary && typeof preprocessingSummary.totalRows !== 'undefined' ? preprocessingSummary.totalRows : '-' %>
+                            </p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                            <p class="text-xs uppercase tracking-wider text-gray-500">Kolom</p>
+                            <p class="mt-1 text-xl font-semibold text-gray-900" data-summary="totalColumns">
+                                <%= preprocessingSummary && typeof preprocessingSummary.totalColumns !== 'undefined' ? preprocessingSummary.totalColumns : '-' %>
+                            </p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                            <p class="text-xs uppercase tracking-wider text-gray-500">Nilai Kosong</p>
+                            <p class="mt-1 text-xl font-semibold text-gray-900 text-red-600" data-summary="missingValues">
+                                <%= preprocessingSummary && typeof preprocessingSummary.missingValues !== 'undefined' ? preprocessingSummary.missingValues : '-' %>
+                            </p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                            <p class="text-xs uppercase tracking-wider text-gray-500">Tanggal Update</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900" data-summary="lastUpdated">
+                                <%= preprocessingSummary && preprocessingSummary.lastUpdated ? preprocessingSummary.lastUpdated : '-' %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div class="border border-dashed border-gray-300 rounded-lg bg-gray-50">
+                        <div class="p-6">
+                                <div class="flex items-start justify-between">
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Pratinjau Data</h4>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        Menampilkan maksimal <%= typeof previewLimit !== 'undefined' ? previewLimit : 20 %> baris pertama dari dataset aktif.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mt-4 overflow-x-auto">
+                                <table id="preprocessPreviewTable" class="min-w-full divide-y divide-gray-200 text-left text-sm">
+                                    <% if (previewHeaders && previewHeaders.length) { %>
+                                    <thead class="bg-white">
+                                        <tr>
+                                            <% previewHeaders.forEach(function(header) { %>
+                                            <th class="px-4 py-2 font-medium text-gray-500 uppercase tracking-wider"><%= header %></th>
+                                            <% }); %>
+                                        </tr>
+                                    </thead>
+                                    <% } else { %>
+                                    <thead></thead>
+                                    <% } %>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <% if (previewRows && previewRows.length) { %>
+                                            <% previewRows.forEach(function(row) { %>
+                                                <tr>
+                                                    <% (previewHeaders && previewHeaders.length ? previewHeaders : Object.keys(row || {})).forEach(function(header) { %>
+                                                    <td class="px-4 py-2 text-gray-700 whitespace-nowrap">
+                                                        <%= typeof row[header] !== 'undefined' ? row[header] : '' %>
+                                                    </td>
+                                                    <% }); %>
+                                                </tr>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="<%= previewHeaders && previewHeaders.length ? previewHeaders.length : 1 %>" class="px-4 py-6 text-center text-sm text-gray-500">
+                                                    <% if (datasetAvailable) { %>
+                                                        Pratinjau data tidak tersedia untuk ditampilkan.
+                                                    <% } else { %>
+                                                        Belum ada dataset yang diimport. Silakan import data terlebih dahulu.
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="preprocessForm" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-5 border border-gray-200 rounded-lg bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Pembersihan Data</h4>
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 text-purple-600">
+                            <i class="fas fa-broom"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 space-y-2">
+                        <label class="flex items-center text-sm text-gray-700">
+                            <input name="removeDuplicates" type="checkbox" class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2">Hapus duplikasi</span>
+                        </label>
+                        <label class="flex items-center text-sm text-gray-700">
+                            <input name="handleMissing" type="checkbox" class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2">Tangani nilai kosong</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="p-5 border border-gray-200 rounded-lg bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Transformasi Fitur</h4>
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 text-purple-600">
+                            <i class="fas fa-cogs"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 space-y-2">
+                        <label class="flex items-center text-sm text-gray-700">
+                            <input name="encodeCategorical" type="checkbox" class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2">Encoding kategori</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="p-5 border border-gray-200 rounded-lg bg-gray-50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Ringkasan Output</h4>
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 text-purple-600">
+                                <i class="fas fa-file-csv"></i>
+                            </span>
+                        </div>
+                        <ul id="preprocessMeta" class="mt-3 space-y-2 text-sm text-gray-700">
+                            <li class="flex items-center">
+                                <i class="fas fa-info-circle text-purple-500 mr-2"></i>
+                                Pra-pemrosesan akan membuat dataset baru khusus clustering.
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-database text-purple-500 mr-2"></i>
+                                Kolom aktif: <span class="ml-1 font-semibold text-gray-900">klasifikasi, tahun_registrasi</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-exclamation-triangle text-yellow-500 mr-2"></i>
+                                Kolom lain akan dihapus dari dataset hasil.
+                            </li>
+                        </ul>
+                    </div>
+                    <button id="runPreprocessBtn" type="submit" class="mt-6 inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200">
+                        <i class="fas fa-magic mr-2"></i>
+                        Jalankan Pra-pemrosesan
+                    </button>
+                </div>
+            </form>
+            <div id="preprocessNotifications" class="mt-6 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Clustering Assets -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-cabCz7dxyzKDn5XxhxL7sRKqzZo4PMBVXgS5aXoaZySUdkGFUTkOcJCIZy9FHn5V" crossorigin="anonymous"></script>
+
+    <!-- Preprocessing & Clustering Interaction Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('preprocessForm');
+            const runButton = document.getElementById('runPreprocessBtn');
+            const datasetAlertContainer = document.getElementById('datasetAlertContainer');
+            const notificationContainer = document.getElementById('preprocessNotifications');
+            const datasetNameElement = document.getElementById('activeDatasetName');
+            const clusteringButton = document.getElementById('runClusteringBtn');
+            const clusteringForm = document.getElementById('clusteringForm');
+            const clusteringNotifications = document.getElementById('clusteringNotifications');
+            const scatterCanvas = document.getElementById('clusteringScatterChart');
+            const nClustersInput = document.getElementById('inputNClusters');
+            const clusteringMeta = document.getElementById('clusteringMeta');
+            const clusterTableElement = document.getElementById('clusterDetailTable');
+            const clusterTableHead = document.getElementById('clusterTableHead');
+            const clusterTableBody = document.getElementById('clusterTableBody');
+            const summaryCards = {
+                totalRows: document.querySelector('[data-summary="totalRows"]'),
+                totalColumns: document.querySelector('[data-summary="totalColumns"]'),
+                missingValues: document.querySelector('[data-summary="missingValues"]'),
+                lastUpdated: document.querySelector('[data-summary="lastUpdated"]'),
+            };
+            const previewTable = document.getElementById('preprocessPreviewTable');
+            const metricElements = {
+                totalCluster: document.querySelector('[data-metric="totalCluster"]'),
+                nClusters: document.querySelector('[data-metric="nClusters"]'),
+            };
+
+            const initialClusteringSummary = JSON.parse('<%- JSON.stringify(clusteringSummary || null) %>');
+            let scatterChartInstance = null;
+            const clusteringButtonDefaultContent = clusteringButton ? clusteringButton.innerHTML : '';
+
+            let initialScatterData = null;
+            if (scatterCanvas && scatterCanvas.dataset && scatterCanvas.dataset.clustering) {
+                try {
+                    initialScatterData = JSON.parse(scatterCanvas.dataset.clustering);
+                } catch (error) {
+                    console.warn('Gagal mem-parse data scatter awal:', error);
+                }
+            }
+
+            function applyClusteringHints(hints) {
+                if (!hints) {
+                    return;
+                }
+
+                const nClustersField = document.getElementById('inputNClusters');
+
+                if (nClustersField && typeof hints.recommendedNClusters === 'number') {
+                    nClustersField.value = hints.recommendedNClusters;
+                }
+
+                updateClusteringMetrics({
+                    nClusters: hints.recommendedNClusters,
+                }, null);
+                updateScatterMeta(null);
+            }
+
+            let initialTableData = null;
+            if (clusterTableElement && clusterTableElement.dataset && clusterTableElement.dataset.clusteringTable) {
+                try {
+                    initialTableData = JSON.parse(clusterTableElement.dataset.clusteringTable);
+                } catch (error) {
+                    console.warn('Gagal mem-parse data tabel cluster awal:', error);
+                }
+            }
+
+            function setClusteringButtonState(enabled) {
+                if (!clusteringButton) {
+                    return;
+                }
+
+                if (enabled) {
+                    clusteringButton.disabled = false;
+                    clusteringButton.classList.remove('opacity-50', 'cursor-not-allowed', 'opacity-70');
+                } else {
+                    clusteringButton.disabled = true;
+                    if (!clusteringButton.classList.contains('opacity-50')) {
+                        clusteringButton.classList.add('opacity-50');
+                    }
+                    if (!clusteringButton.classList.contains('cursor-not-allowed')) {
+                        clusteringButton.classList.add('cursor-not-allowed');
+                    }
+                    clusteringButton.classList.remove('opacity-70');
+                }
+            }
+
+            if (clusteringButton) {
+                const initiallyPreprocessed = clusteringButton.dataset.preprocessed === 'true';
+                setClusteringButtonState(initiallyPreprocessed);
+            }
+
+            if (!form || !runButton) {
+                return;
+            }
+
+            function showNotification(type, message) {
+                if (!notificationContainer) {
+                    return;
+                }
+
+                notificationContainer.innerHTML = `
+                    <div class="rounded-md p-4 border ${type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="${type === 'success' ? 'fas fa-check-circle text-green-500' : 'fas fa-exclamation-circle text-red-500'}"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">${message}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function clearNotification(container) {
+                const target = container || notificationContainer;
+                if (target) {
+                    target.innerHTML = '';
+                }
+            }
+
+            function clearClusteringNotification() {
+                clearNotification(clusteringNotifications);
+            }
+
+            function showClusteringNotification(type, message) {
+                if (!clusteringNotifications) {
+                    return;
+                }
+
+                clusteringNotifications.innerHTML = `
+                    <div class="rounded-md p-4 border ${type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="${type === 'success' ? 'fas fa-check-circle text-green-500' : 'fas fa-exclamation-circle text-red-500'}"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">${message}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function countCheckedOptions() {
+                const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+                let count = 0;
+                checkboxes.forEach((checkbox) => {
+                    if (checkbox.checked) {
+                        count += 1;
+                    }
+                });
+                return count;
+            }
+
+            function updateSummary(summary) {
+                if (!summary) {
+                    Object.values(summaryCards).forEach((element) => {
+                        if (element) {
+                            element.textContent = '-';
+                        }
+                    });
+                    if (datasetNameElement) {
+                        datasetNameElement.textContent = datasetNameElement.dataset.defaultName || 'Belum ada dataset';
+                    }
+                    setClusteringButtonState(false);
+                    return;
+                }
+
+                if (summaryCards.totalRows) {
+                    summaryCards.totalRows.textContent = summary.totalRows ?? '-';
+                }
+                if (summaryCards.totalColumns) {
+                    summaryCards.totalColumns.textContent = summary.totalColumns ?? '-';
+                }
+                if (summaryCards.missingValues) {
+                    summaryCards.missingValues.textContent = summary.missingValues ?? '-';
+                }
+                if (summaryCards.lastUpdated) {
+                    summaryCards.lastUpdated.textContent = summary.lastUpdatedFormatted ?? summary.lastUpdated ?? '-';
+                }
+                setClusteringButtonState(true);
+            }
+
+            function updateDatasetName(name) {
+                if (datasetNameElement && name) {
+                    datasetNameElement.textContent = name;
+                }
+            }
+
+            function updatePreview(preview) {
+                if (!previewTable) {
+                    return;
+                }
+
+                const { headers = [], rows = [] } = preview || {};
+                const thead = previewTable.querySelector('thead');
+                const tbody = previewTable.querySelector('tbody');
+
+                if (thead) {
+                    thead.innerHTML = headers.length
+                        ? `<tr>${headers.map((header) => `<th class="px-4 py-2 font-medium text-gray-500 uppercase tracking-wider">${header}</th>`).join('')}</tr>`
+                        : '';
+                }
+
+                if (tbody) {
+                    if (!rows.length) {
+                        const colspan = headers.length || 1;
+                        tbody.innerHTML = `<tr><td colspan="${colspan}" class="px-4 py-6 text-center text-sm text-gray-500">Pratinjau tidak tersedia.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = rows.map((row) => {
+                            const targetHeaders = headers.length ? headers : Object.keys(row);
+                            return `<tr>${targetHeaders.map((header) => `<td class="px-4 py-2 text-gray-700 whitespace-nowrap">${row[header] ?? ''}</td>`).join('')}</tr>`;
+                        }).join('');
+                    }
+                }
+            }
+
+            function buildScatterDatasets(points) {
+                if (!Array.isArray(points) || points.length === 0) {
+                    return [];
+                }
+
+                // Kelompokkan points berdasarkan cluster
+                const clusterGroups = {};
+                points.forEach((point) => {
+                    const cluster = point.cluster !== undefined ? point.cluster : -1;
+                    if (!clusterGroups[cluster]) {
+                        clusterGroups[cluster] = [];
+                    }
+                    clusterGroups[cluster].push({
+                        x: point.x,
+                        y: point.y,
+                    });
+                });
+
+                // Buat dataset untuk setiap cluster
+                const colors = [
+                    'rgba(139, 92, 246, 0.6)', // purple
+                    'rgba(59, 130, 246, 0.6)', // blue
+                    'rgba(16, 185, 129, 0.6)', // green
+                    'rgba(245, 158, 11, 0.6)', // yellow
+                    'rgba(239, 68, 68, 0.6)', // red
+                    'rgba(236, 72, 153, 0.6)', // pink
+                    'rgba(14, 165, 233, 0.6)', // sky
+                    'rgba(34, 197, 94, 0.6)', // emerald
+                ];
+
+                const datasets = [];
+                const sortedClusters = Object.keys(clusterGroups).sort((a, b) => Number(a) - Number(b));
+
+                sortedClusters.forEach((cluster, index) => {
+                    const clusterNum = Number(cluster);
+                    const color = colors[index % colors.length];
+                    datasets.push({
+                        label: clusterNum === -1 ? 'Noise' : `Cluster ${clusterNum}`,
+                        data: clusterGroups[cluster],
+                        backgroundColor: color,
+                        borderColor: color.replace('0.6', '1'),
+                        borderWidth: 1,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    });
+                });
+
+                return datasets;
+            }
+
+            function updateScatterChart(scatterData) {
+                if (!scatterCanvas || !scatterData || !Array.isArray(scatterData.points)) {
+                    if (scatterChartInstance) {
+                        scatterChartInstance.destroy();
+                        scatterChartInstance = null;
+                    }
+                    updateScatterMeta(null);
+                    return;
+                }
+
+                const ctx = scatterCanvas.getContext('2d');
+                const datasets = buildScatterDatasets(scatterData.points);
+                const options = {
+                    responsive: true,
+                    interaction: {
+                        intersect: false,
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: scatterData.axes && scatterData.axes.x ? scatterData.axes.x : 'Komponen Utama 1',
+                            },
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: scatterData.axes && scatterData.axes.y ? scatterData.axes.y : 'Komponen Utama 2',
+                            },
+                        },
+                    },
+                };
+
+                if (scatterChartInstance) {
+                    scatterChartInstance.data.datasets = datasets;
+                    scatterChartInstance.options = options;
+                    scatterChartInstance.update();
+                } else {
+                    scatterChartInstance = new Chart(ctx, {
+                        type: 'scatter',
+                        data: {
+                            datasets,
+                        },
+                        options,
+                    });
+                }
+            }
+
+            function updateScatterMeta(summary) {
+                if (!clusteringMeta) {
+                    return;
+                }
+
+                if (!summary) {
+                    clusteringMeta.textContent = 'Hasil clustering belum tersedia. Jalankan proses clustering untuk melihat visualisasi.';
+                    return;
+                }
+
+                const parts = [];
+                if (typeof summary.totalClusters !== 'undefined') {
+                    parts.push(`Total cluster: <strong>${summary.totalClusters}</strong>`);
+                }
+                if (summary.clusterCounts && summary.clusterCounts.length) {
+                    const clusterBreakdown = summary.clusterCounts
+                        .map((item) => `C${item.cluster}: ${item.count} (${Number(item.percentage || 0).toFixed(2)}%)`)
+                        .join(', ');
+                    parts.push(`Persebaran anggota: ${clusterBreakdown}`);
+                }
+                if (typeof summary.inertia !== 'undefined' && summary.inertia !== null) {
+                    parts.push(`Inertia (WCSS): <strong>${Number(summary.inertia).toFixed(2)}</strong>`);
+                }
+
+                clusteringMeta.innerHTML = parts.length ? parts.join('<br>') : 'Ringkasan cluster belum tersedia.';
+            }
+
+            function updateClusterTable(tableData) {
+                if (!clusterTableElement || !clusterTableHead || !clusterTableBody) {
+                    return;
+                }
+
+                if (!tableData || !tableData.headers || !tableData.rows) {
+                    clusterTableHead.innerHTML = '';
+                    clusterTableBody.innerHTML = '<tr><td class="px-6 py-10 text-center text-sm text-gray-500" colspan="1">Data hasil clustering belum tersedia.</td></tr>';
+                    return;
+                }
+
+                const { headers, rows } = tableData;
+
+                // Mapping untuk label header yang lebih user-friendly
+                const headerLabels = {
+                    'cluster': 'Cluster',
+                    'klasifikasi': 'Jenis Perkara Pidana',
+                    'f_e_klasifikasi': 'F_E_Klasifikasi',
+                    'tahun_registrasi': 'Tahun Registrasi',
+                    'status': 'Status',
+                    'lama_proses': 'Lama Proses'
+                };
+
+                // Fungsi untuk mendapatkan label header
+                function getHeaderLabel(header) {
+                    return headerLabels[header.toLowerCase()] || header;
+                }
+
+                // Update header
+                if (headers && headers.length > 0) {
+                    clusterTableHead.innerHTML = `<tr>${headers.map((h) => `<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">${getHeaderLabel(h)}</th>`).join('')}</tr>`;
+                } else {
+                    clusterTableHead.innerHTML = '';
+                }
+
+                // Update body
+                if (rows && rows.length > 0) {
+                    clusterTableBody.innerHTML = rows.map((row) => {
+                        const cells = headers.map((header) => {
+                            const value = row[header] !== undefined ? row[header] : '';
+                            return `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${value}</td>`;
+                        }).join('');
+                        return `<tr>${cells}</tr>`;
+                    }).join('');
+                } else {
+                    clusterTableBody.innerHTML = '<tr><td class="px-6 py-10 text-center text-sm text-gray-500" colspan="' + (headers ? headers.length : 1) + '">Tidak ada data untuk ditampilkan.</td></tr>';
+                }
+            }
+
+            function updateClusteringMetrics(metrics, summary) {
+                if (!metricElements.totalCluster) {
+                    return;
+                }
+
+                const effectiveSummary = summary || null;
+                const effectiveMetrics = metrics || {};
+
+                if (metricElements.totalCluster) {
+                    const total = effectiveMetrics.totalCluster || (effectiveSummary && effectiveSummary.totalClusters);
+                    metricElements.totalCluster.textContent = typeof total !== 'undefined' && total !== null ? total : '-';
+                }
+                if (metricElements.nClusters) {
+                    const nClusters = effectiveMetrics.nClusters || (effectiveSummary && effectiveSummary.nClusters);
+                    metricElements.nClusters.textContent = nClusters != null ? nClusters : '-';
+                }
+            }
+
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                clearNotification();
+
+                if (countCheckedOptions() === 0) {
+                    showNotification('error', 'Harap pilih minimal satu fitur pra-pemrosesan sebelum menjalankan.');
+                    return;
+                }
+
+                const formData = new FormData(form);
+                runButton.disabled = true;
+                runButton.classList.add('opacity-70', 'cursor-not-allowed');
+                runButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+
+                fetch('/clustering/preprocess', {
+                    method: 'POST',
+                    body: new URLSearchParams(formData),
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                })
+                    .then(async (response) => {
+                        const payload = await response.json();
+                        if (!response.ok) {
+                            throw new Error(payload.error || 'Pra-pemrosesan gagal dijalankan.');
+                        }
+
+                        let successMessage = payload.message || 'Pra-pemrosesan berhasil dijalankan.';
+                        if (payload.clusteringHints) {
+                            const nClusters = payload.clusteringHints.recommendedNClusters;
+                            const validationTextParts = [];
+
+                            if (nClusters != null) {
+                                validationTextParts.push(`Rekomendasi jumlah cluster: <strong>${nClusters}</strong>`);
+                            }
+
+                            if (validationTextParts.length > 0) {
+                                successMessage = `${successMessage}<br><span class="text-xs text-gray-700">${validationTextParts.join('<br>')}</span>`;
+                            }
+                        }
+
+                        showNotification('success', successMessage);
+                        updateSummary(payload.summary);
+                        updatePreview(payload.preview);
+                        updateDatasetName(payload.datasetName);
+                        applyClusteringHints(payload.clusteringHints);
+                    })
+                    .catch((error) => {
+                        showNotification('error', error.message || 'Terjadi kesalahan saat menjalankan pra-pemrosesan.');
+                    })
+                    .finally(() => {
+                        runButton.disabled = false;
+                        runButton.classList.remove('opacity-70', 'cursor-not-allowed');
+                        runButton.innerHTML = '<i class="fas fa-magic mr-2"></i>Jalankan Pra-pemrosesan';
+                    });
+            });
+
+            if (clusteringForm) {
+                clusteringForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+
+                    if (!clusteringButton) {
+                        return;
+                    }
+
+                    clearClusteringNotification();
+
+                    const formData = new FormData(clusteringForm);
+                    const params = new URLSearchParams(formData);
+
+                    clusteringButton.disabled = true;
+                    clusteringButton.classList.add('opacity-70', 'cursor-not-allowed');
+                    clusteringButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+
+                    fetch('/clustering/run', {
+                        method: 'POST',
+                        body: params,
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                    })
+                        .then(async (response) => {
+                            const payload = await response.json();
+                            if (!response.ok) {
+                                throw new Error(payload.error || 'Clustering gagal dijalankan.');
+                            }
+
+                            showClusteringNotification('success', payload.message || 'Clustering K-Means berhasil dijalankan.');
+                            updateClusteringMetrics(payload.metrics, payload.summary);
+                            updateScatterChart(payload.scatter);
+                            updateScatterMeta(payload.summary);
+                            updateClusterTable(payload.table);
+                        })
+                        .catch((error) => {
+                            showClusteringNotification('error', error.message || 'Terjadi kesalahan saat menjalankan clustering.');
+                        })
+                        .finally(() => {
+                            clusteringButton.disabled = false;
+                            clusteringButton.classList.remove('opacity-70', 'cursor-not-allowed');
+                            clusteringButton.innerHTML = clusteringButtonDefaultContent;
+                        });
+                });
+            }
+
+            // Inisialisasi tabel cluster jika ada data awal
+            if (initialTableData) {
+                updateClusterTable(initialTableData);
+            }
+
+            // Inisialisasi scatter chart jika ada data awal
+            if (initialScatterData && initialScatterData.points && initialScatterData.points.length > 0) {
+                updateScatterChart(initialScatterData);
+            }
+
+            // Inisialisasi scatter meta jika ada summary awal
+            if (initialClusteringSummary) {
+                updateScatterMeta(initialClusteringSummary);
+            }
+        });
+    </script>
+
+    <!-- Clustering Configuration -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Konfigurasi Parameter</h3>
+            </div>
+            <div class="p-6">
+                <form id="clusteringForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Cluster (k)</label>
+                        <input name="nClusters" id="inputNClusters" type="number" value="<%= clusteringSummary && clusteringSummary.nClusters != null ? clusteringSummary.nClusters : '' %>" min="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" placeholder="Contoh: 3">
+                        <p class="text-xs text-gray-500 mt-1">Jumlah cluster yang ingin dibentuk (minimal 2)</p>
+                    </div>
+
+                    <div class="pt-2">
+                        <button
+                            id="runClusteringBtn"
+                            data-preprocessed="<%= preprocessingSummary ? 'true' : 'false' %>"
+                            type="submit"
+                            class="w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200<%= preprocessingSummary ? '' : ' opacity-50 cursor-not-allowed' %>"
+                            <%= preprocessingSummary ? '' : 'disabled' %>
+                        >
+                            <i class="fas fa-play mr-2"></i>
+                            Jalankan Clustering
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div id="clusteringNotifications" class="px-6 pb-4"></div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Hasil Clustering</h3>
+            </div>
+            <div class="p-6">
+                <div class="chart-container">
+                    <canvas id="clusteringScatterChart" data-clustering='<%- JSON.stringify(clusteringScatter || {}) %>' height="320"></canvas>
+                </div>
+                <div class="mt-4 text-sm text-gray-500" id="clusteringMeta"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Clustering Parameters -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
             <div class="p-6">
                 <div class="flex items-center">
@@ -32,8 +784,8 @@
                         <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
                             Total Cluster
                         </div>
-                        <div class="text-2xl font-bold text-gray-900">
-                            <%= totalCluster %>
+                        <div class="text-2xl font-bold text-gray-900" data-metric="totalCluster">
+                            <%= clusteringSummary && typeof clusteringSummary.totalClusters !== 'undefined' ? clusteringSummary.totalClusters : totalCluster %>
                         </div>
                     </div>
                 </div>
@@ -45,111 +797,16 @@
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
                         <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-ruler text-blue-600 text-xl"></i>
+                            <i class="fas fa-hashtag text-blue-600 text-xl"></i>
                         </div>
                     </div>
                     <div class="ml-4 flex-1">
                         <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                            Epsilon (ε)
+                            Jumlah Cluster (k)
                         </div>
-                        <div class="text-2xl font-bold text-gray-900">
-                            <%= eps %>
+                        <div class="text-2xl font-bold text-gray-900" data-metric="nClusters">
+                            <%= clusteringSummary && clusteringSummary.nClusters != null ? clusteringSummary.nClusters : (nClusters || '-') %>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
-            <div class="p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-hashtag text-green-600 text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="ml-4 flex-1">
-                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                            Min Samples
-                        </div>
-                        <div class="text-2xl font-bold text-gray-900">
-                            <%= minSamples %>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200 card-hover">
-            <div class="p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="ml-4 flex-1">
-                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                            Noise Points
-                        </div>
-                        <div class="text-2xl font-bold text-gray-900">
-                            <%= noisePoints %>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Clustering Configuration -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Konfigurasi Parameter</h3>
-            </div>
-            <div class="p-6">
-                <form class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Epsilon (ε)</label>
-                        <input type="number" step="0.1" value="0.5" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
-                        <p class="text-xs text-gray-500 mt-1">Jarak maksimum antara dua sampel untuk dianggap sebagai tetangga</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Min Samples</label>
-                        <input type="number" value="5" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
-                        <p class="text-xs text-gray-500 mt-1">Jumlah minimum sampel dalam neighborhood untuk membentuk cluster</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Fitur Clustering</label>
-                        <div class="space-y-2">
-                            <label class="flex items-center">
-                                <input type="checkbox" checked class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
-                                <span class="ml-2 text-sm text-gray-700">Jenis Perkara</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" checked class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
-                                <span class="ml-2 text-sm text-gray-700">Tanggal Perkara</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
-                                <span class="ml-2 text-sm text-gray-700">Lokasi</span>
-                            </label>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-        
-        <div class="bg-white shadow-sm rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Hasil Clustering</h3>
-            </div>
-            <div class="p-6">
-                <div class="chart-container">
-                    <div class="text-center">
-                        <i class="fas fa-project-diagram text-4xl text-gray-400 mb-4"></i>
-                        <p class="text-lg font-medium text-gray-600">Scatter Plot Clustering</p>
-                        <p class="text-sm text-gray-500 mt-2">Hasil clustering akan ditampilkan di sini</p>
                     </div>
                 </div>
             </div>
@@ -162,12 +819,19 @@
             <h3 class="text-lg font-semibold text-gray-900">Detail Cluster</h3>
         </div>
         <div class="overflow-x-auto">
-            <div class="min-h-96 flex items-center justify-center bg-gray-50 border-2 border-dashed border-gray-300 m-6 rounded-lg">
-                <div class="text-center">
-                    <i class="fas fa-table text-4xl text-gray-400 mb-4"></i>
-                    <p class="text-lg font-medium text-gray-600">Detail Hasil Clustering</p>
-                    <p class="text-sm text-gray-500 mt-2">Tabel detail cluster dan anggotanya akan ditampilkan di sini</p>
-                </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-sm" id="clusterDetailTable" data-clustering-table='<%- JSON.stringify(clusteringTable || { headers: [], rows: [], totalRows: 0 }) %>'>
+                    <thead class="bg-gray-50">
+                        <tr id="clusterTableHead"></tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="clusterTableBody">
+                        <tr>
+                            <td class="px-6 py-10 text-center text-sm text-gray-500" colspan="1">
+                                Data hasil clustering belum tersedia. Jalankan proses clustering untuk melihat detail.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

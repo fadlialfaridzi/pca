@@ -12,6 +12,45 @@
         </div>
     </div>
     
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+    <div class="max-w-2xl mx-auto mb-6">
+        <div class="rounded-md bg-red-50 border border-red-200 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-circle text-red-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Gagal mengimport dataset</h3>
+                    <div class="mt-2 text-sm text-red-700">
+                        <p><%= errorMessage %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+    <div class="max-w-2xl mx-auto mb-6">
+        <div class="rounded-md bg-green-50 border border-green-200 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-check-circle text-green-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-green-800">Dataset berhasil diimport</h3>
+                    <div class="mt-2 text-sm text-green-700">
+                        <p><%= successMessage || 'Dataset berhasil diimport.' %></p>
+                        <% if (datasetName) { %>
+                        <p class="mt-1 text-xs text-green-600">File: <span class="font-semibold"><%= datasetName %></span></p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
     <!-- Import Form -->
     <div class="max-w-2xl mx-auto">
         <div class="bg-white shadow-sm rounded-lg border border-gray-200">
@@ -19,16 +58,32 @@
                 <h3 class="text-lg font-semibold text-gray-900">Upload File Data</h3>
             </div>
             <div class="p-6">
-                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors duration-200">
-                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
-                    <p class="text-lg font-medium text-gray-600">Drag & Drop file di sini</p>
-                    <p class="text-sm text-gray-500 mt-2">atau klik untuk memilih file</p>
-                    <input type="file" class="hidden" accept=".csv,.xlsx,.json">
-                    <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-                        Pilih File
-                    </button>
-                </div>
-                
+                <form action="/import-data" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors duration-200">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-lg font-medium text-gray-600">Drag & Drop file di sini</p>
+                        <p class="text-sm text-gray-500 mt-2">atau klik tombol di bawah untuk memilih file</p>
+                        <div class="mt-4">
+                            <label for="datasetFile" class="inline-flex items-center bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
+                                <i class="fas fa-file-import mr-2"></i>
+                                Pilih File Dataset
+                            </label>
+                            <input id="datasetFile" name="datasetFile" type="file" class="hidden" accept=".csv,.json" required>
+                            <p id="selectedFileName" class="mt-3 text-sm text-gray-600 hidden"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                            <i class="fas fa-upload mr-2"></i>
+                            Import Data
+                        </button>
+                        <p class="text-xs text-gray-500 leading-5">
+                            File yang didukung: CSV atau JSON dengan struktur tabular. Maksimal 10MB.
+                        </p>
+                    </div>
+                </form>
+
                 <div class="mt-6">
                     <h4 class="text-sm font-semibold text-gray-900 mb-3">Format yang Didukung:</h4>
                     <div class="grid grid-cols-3 gap-4">
